@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>برنامج التمرين</title>
+<style>
+:root{--A:#0f766e;--B:#1d4ed8;--C:#7c3aed;--bg:#f8fafc;--tx:#0f172a;--mut:#64748b;--ln:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+header{padding:16px;background:#0f172a;color:#fff}
+header h1{margin:0;font-size:20px}
+header .sub{color:#cbd5e1;font-size:13px}
+main{max-width:760px;margin:auto;padding:12px}
+.today{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:12px}
+.today b{font-size:17px}
+.deload{background:#fef3c7;color:#92400e;border-radius:8px;padding:6px 10px;margin-top:8px;font-size:14px}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1;border:0;border-radius:10px;padding:10px;font-size:15px;font-weight:700;color:#fff;opacity:.45;cursor:pointer}
+.tabs button.on{opacity:1}
+.card{background:#fff;border:1px solid var(--ln);border-inline-start:5px solid var(--c);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.pic{width:100%;max-height:220px;object-fit:contain;background:#f1f5f9;border-radius:8px;margin-bottom:6px}
+.nm{font-weight:700;font-size:16px}
+.en{color:var(--mut);font-size:13px;direction:ltr;display:inline-block}
+.rx{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.rx span{background:#f1f5f9;border-radius:6px;padding:2px 8px;font-size:13px}
+.tip{font-size:14px}.alt{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+td,th{border:1px solid var(--ln);padding:4px;text-align:center;font-size:13px}
+th{background:#f1f5f9}
+td input{width:100%;border:0;text-align:center;font-size:15px;background:transparent}
+.week td.cur{outline:2px solid #0f172a}
+.pill{color:#fff;border-radius:6px;padding:2px 8px;font-weight:700}
+.box{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:12px;margin:12px 0}
+.box h2{font-size:16px;margin:0 0 6px}
+.box li{font-size:14px;margin-bottom:4px}
+.warn{border-color:#fecaca;background:#fef2f2}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <h1>برنامج التمرين — Full-body A / B + C</h1>
+  <div class="sub">RPE 7–8 · تقدّم مزدوج · تخفيف كل 4 أسابيع</div>
+</header>
+<main>
+  <div class="today" id="today"></div>
+
+  <div class="box">
+    <h2>الجدول الأسبوعي</h2>
+    <table class="week" id="week"></table>
+    <small>A وB تتناوبان أيام السبت والإثنين والأربعاء، وC ثابتة يوم الخميس. إذا فاتتك جلسة: لا تجمع جلستين في يوم، أكمل التسلسل في يوم التمرين التالي.</small>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="box" style="margin-top:0"><b>إحماء 5–10 د:</b> المشي إلى الجيم + سكوات بوزن الجسم + جسر الورك + Band pull-apart، ثم مجموعة خفيفة للتمرين الأول.</div>
+  <div id="session"></div>
+  <div class="box"><b>تهدئة:</b> 5 د إطالات خفيفة.</div>
+
+  <div class="box">
+    <h2>القواعد</h2>
+    <ul>
+      <li><b>الشدة:</b> RPE 7–8، أي يبقى 2–3 تكرارات في الاحتياط. نزول 2–3 ثوانٍ وصعود متحكَّم به.</li>
+      <li><b>التقدّم المزدوج:</b> ثبّت الوزن حتى تكمل أعلى النطاق في كل المجموعات بـ RPE ≤ 8، ثم زد (دمبل +2 كغ / كابل +5 كغ) وارجع لأسفل النطاق.</li>
+      <li><b>أسبوع التخفيف:</b> مجموعة أقل في كل تمرين، ونفس الأوزان أو أقل، بلا زيادة.</li>
+      <li><b>إذا ضاق الوقت في C:</b> احذف مجموعة من البايسبس والترايسبس، وأبقِ الفيس بول والضغط المائل.</li>
+      <li><b>المشي إلى الجيم ومنه</b> يُحتسب كارديو إذا كان الإيقاع ≥ 100 خطوة/دقيقة.</li>
+    </ul>
+  </div>
+  <div class="box warn">
+    <h2>أوقف التمرين فوراً عند</h2>
+    ألم صدر، أو دوخة، أو ضيق تنفس غير متناسب مع الجهد، أو خفقان غير منتظم، أو ألم مفصلي حاد، أو تنميل.
+  </div>
+  <small>التسجيل يُحفظ في هذا المتصفح فقط. صور التمارين من <a href="https://movekit-dev.github.io/exercise-database/">MoveKit Open Exercise Database</a> (معاينات بعلامة مائية).</small>
+</main>
+
+<script>
+const EX={
+ goblet:["جوبلت سكوات","Goblet Squat",3,"8–12","90ث","7–8","الركبتان تتبعان اتجاه الأصابع، والصدر مرفوع","ليغ برس"],
+ bench:["ضغط صدر بالدمبل","DB Bench Press",3,"8–12","90ث","7–8","المرفقان 45–60° من الجذع، لا حرف T","قبضة محايدة / Push-up"],
+ row:["سحب كابل جلوس","Seated Cable Row",3,"10–12","75ث","7–8","ابدأ السحب بلوحي الكتف، بلا تأرجح","سحب دمبل بيد واحدة"],
+ rdl:["رفعة رومانية بالدمبل","DB Romanian Deadlift",3,"10","90ث","7–8","الورك للخلف، الظهر محايد، الدمبل ملاصق للساق","Hip Thrust / جسر الورك"],
+ plank:["بلانك","Forearm Plank",3,"30–45ث","45ث","7","أنهِ المجموعة فور هبوط الورك","بلانك على الركبتين"],
+ legpress:["ليغ برس","Leg Press",3,"10–12","90ث","7–8","لا تقفل الركبتين، والحوض ملاصق للمقعد","جوبلت سكوات"],
+ pulldown:["سحب علوي","Lat Pulldown",3,"10–12","75ث","7–8","اسحب البار لأعلى الصدر بالمرفقين، لا خلف الرقبة","قبضة ضيقة / مطاط"],
+ ohp:["ضغط أكتاف بالدمبل جلوس","Seated DB Shoulder Press",3,"8–12","75ث","7–8","الظهر ملاصق للمسند، بلا تقوّس قطني","Landmine Press"],
+ stepup:["صعود صندوق","DB Step-Up",2,"10/رجل","60ث","7","ادفع بالقدم الأمامية، لا تقفز بالخلفية","Split Squat"],
+ deadbug:["ديد بغ","Dead Bug",3,"10/جهة","45ث","6–7","أسفل الظهر ملتصق بالأرض طوال الوقت","مد الرجلين فقط"],
+ facepull:["فيس بول","Face Pull",3,"12–15","60ث","7","اسحب نحو الجبهة والمرفقان عاليان","سحب الشريط المطاطي"],
+ lateral:["رفرفة جانبي","Lateral Raise",3,"12–15","60ث","7–8","إلى مستوى الكتف فقط، بلا تأرجح","كابل جانبي بيد واحدة"],
+ incline:["ضغط مائل بالدمبل","Incline DB Press",3,"10–12","75ث","7–8","ميل المقعد 30° فقط","Push-up"],
+ curl:["بايسبس كيرل بالدمبل","DB Biceps Curl",2,"10–12","60ث","8","المرفقان ثابتان بجانب الجسم","كيرل بالكابل"],
+ pushdown:["ترايسبس بالحبل","Rope Pushdown",2,"10–12","60ث","8","افرد الحبل للخارج في الأسفل","ترايسبس بالدمبل فوق الرأس"],
+ farmer:["حمل المزارع","Farmer's Carry",3,"30–40 م","60ث","7","الكتفان للخلف والجذع منتصب","Suitcase Carry بيد واحدة"]
+};
+const IMG={goblet:"dumbbell-goblet-squat",bench:"dumbbell-bench-press",row:"machine-seated-cable-row",rdl:"dumbbell-deadlift",plank:"front-plank",
+ legpress:"machine-leg-press",pulldown:"lat-pulldown",ohp:"dumbbell-seated-overhead-press",stepup:"dumbbell-step-up-low",deadbug:"dead-bug",
+ facepull:"machine-face-pulls",lateral:"dumbbell-lateral-raise",incline:"dumbbell-incline-bench-press",curl:"dumbbell-curl",pushdown:"cable-rope-pushdown",farmer:"dumbbell-farmer-carry"};
+const SESS={A:["goblet","bench","row","rdl","plank"],B:["legpress","pulldown","ohp","stepup","deadbug"],C:["facepull","lateral","incline","curl","pushdown","farmer"]};
+const DAYS=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const CYCLE_START=new Date(2026,10,1);      // الأحد 1 نوفمبر 2026: بداية الدورة الأولى
+const AB_ANCHOR=new Date(2026,10,28);       // السبت 28 نوفمبر = A (بعد تعديل الجدول)
+const AB_DAYS=[6,1,3];                      // السبت، الإثنين، الأربعاء
+const DAY=864e5;
+
+function strip(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function sessionFor(d){
+  d=strip(d); const wd=d.getDay();
+  if(wd===4) return "C";
+  if(!AB_DAYS.includes(wd)) return null;
+  let n=0;
+  for(let t=new Date(AB_ANCHOR);t<d;t=new Date(t.getTime()+DAY)) if(AB_DAYS.includes(t.getDay())) n++;
+  return n%2===0?"A":"B";
+}
+function weekInCycle(d){const w=Math.floor((strip(d)-CYCLE_START)/(7*DAY));return (w%4)+1}
+function cycleNo(d){return Math.floor((strip(d)-CYCLE_START)/(28*DAY))+1}
+
+const now=new Date();
+const todayS=sessionFor(now);
+const wk=weekInCycle(now), deload=wk===4;
+
+// اليوم
+let next=null,nd=new Date(now);
+if(!todayS){for(let i=1;i<8;i++){nd=new Date(now.getTime()+i*DAY);next=sessionFor(nd);if(next)break}}
+document.getElementById("today").innerHTML=
+ `<b>${DAYS[now.getDay()]} ${now.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{day:"numeric",month:"long"})}</b> — `+
+ (todayS?`جلسة اليوم: <span class="pill" style="background:var(--${todayS})">${todayS}</span>`
+        :`راحة + مشي 20–30 د. الجلسة التالية: <span class="pill" style="background:var(--${next})">${next}</span> يوم ${DAYS[nd.getDay()]}`)+
+ `<div><small>الدورة ${cycleNo(now)} · الأسبوع ${wk} من 4</small></div>`+
+ (deload?`<div class="deload">أسبوع تخفيف (Deload): مجموعة أقل في كل تمرين، بلا زيادة أوزان.</div>`:"");
+
+// الجدول الأسبوعي (يبدأ الأحد)
+const sun=new Date(strip(now).getTime()-now.getDay()*DAY);
+let h="<tr>"+DAYS.map(d=>`<th>${d}</th>`).join("")+"</tr><tr>";
+for(let i=0;i<7;i++){const d=new Date(sun.getTime()+i*DAY),s=sessionFor(d);
+ h+=`<td class="${i===now.getDay()?"cur":""}"><small>${d.getDate()}/${d.getMonth()+1}</small><br>`+
+    (s?`<span class="pill" style="background:var(--${s})">${s}</span>`:`<small>راحة</small>`)+"</td>"}
+document.getElementById("week").innerHTML=h+"</tr>";
+
+// الجلسات
+const key=(s,k,i,f)=>`log:${strip(now).toISOString().slice(0,10)}:${s}:${k}:${i}:${f}`;
+function load(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
+function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function render(s){
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
+  document.getElementById("session").innerHTML=SESS[s].map(k=>{
+    const [ar,en,sets,reps,rest,rpe,tip,alt]=EX[k];
+    const n=deload&&sets>2?sets-1:sets;
+    let rows="";
+    for(let i=0;i<n;i++) rows+=`<tr><td>${i+1}</td>`+["w","r","p"].map(f=>
+      `<td><input inputmode="decimal" data-k="${key(s,k,i,f)}" value="${load(key(s,k,i,f))}"></td>`).join("")+"</tr>";
+    return `<div class="card" style="--c:var(--${s})"><img class="pic" loading="lazy" alt="${en}" src="https://previews.movekit.com/exercises/${IMG[k]}/poster-thumb.webp" onerror="this.remove()"><div class="nm">${ar} <span class="en">${en}</span></div>
+      <div class="rx"><span dir="ltr">${n} × ${reps}</span><span>راحة ${rest}</span><span>RPE ${rpe}</span></div>
+      <div class="tip">• ${tip}</div><div class="alt">البديل: ${alt}</div>
+      <table><tr><th>#</th><th>الوزن</th><th>تكرار</th><th>RPE</th></tr>${rows}</table></div>`}).join("");
+  document.querySelectorAll("#session input").forEach(i=>i.oninput=()=>save(i.dataset.k,i.value));
+}
+document.getElementById("tabs").innerHTML=["A","B","C"].map(s=>`<button data-s="${s}" style="background:var(--${s})">الجلسة ${s}</button>`).join("");
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>render(b.dataset.s));
+render(todayS||next||"A");
+</script>
+</body>
+</html>
