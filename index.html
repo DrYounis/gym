@@ -71,7 +71,7 @@ small{color:var(--mut)}
     <h2>أوقف التمرين فوراً عند</h2>
     ألم صدر، أو دوخة، أو ضيق تنفس غير متناسب مع الجهد، أو خفقان غير منتظم، أو ألم مفصلي حاد، أو تنميل.
   </div>
-  <small>التسجيل يُحفظ في هذا المتصفح فقط. صور التمارين من <a href="https://movekit-dev.github.io/exercise-database/">MoveKit Open Exercise Database</a> (معاينات بعلامة مائية).</small>
+  <small>التسجيل يُحفظ في هذا المتصفح فقط. صور التمارين من <a href="https://movekit-dev.github.io/exercise-database/">MoveKit Open Exercise Database</a> (فيديوهات معاينة بعلامة مائية).</small>
 </main>
 
 <script>
@@ -149,7 +149,7 @@ function render(s){
     let rows="";
     for(let i=0;i<n;i++) rows+=`<tr><td>${i+1}</td>`+["w","r","p"].map(f=>
       `<td><input inputmode="decimal" data-k="${key(s,k,i,f)}" value="${load(key(s,k,i,f))}"></td>`).join("")+"</tr>";
-    return `<div class="card" style="--c:var(--${s})"><img class="pic" loading="lazy" alt="${en}" src="https://previews.movekit.com/exercises/${IMG[k]}/poster-thumb.webp" onerror="this.remove()"><div class="nm">${ar} <span class="en">${en}</span></div>
+    return `<div class="card" style="--c:var(--${s})"><video class="pic" autoplay muted loop playsinline preload="metadata" poster="https://previews.movekit.com/exercises/${IMG[k]}/poster-thumb.webp" src="https://previews.movekit.com/exercises/${IMG[k]}/video.mp4"></video><div class="nm">${ar} <span class="en">${en}</span></div>
       <div class="rx"><span dir="ltr">${n} × ${reps}</span><span>راحة ${rest}</span><span>RPE ${rpe}</span></div>
       <div class="tip">• ${tip}</div><div class="alt">البديل: ${alt}</div>
       <table><tr><th>#</th><th>الوزن</th><th>تكرار</th><th>RPE</th></tr>${rows}</table></div>`}).join("");
